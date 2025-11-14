@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Critical Crossing</title>
+
+<!-- Ubuntu Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: #1b2e4a;
+  }
+
+  /* Logo */
+  header {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  header img {
+    width: 230px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Main container */
+  .game-container {
+    background: #ffffff;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Upper transparent card */
+  .header-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header-box h1 {
+    color: #1b2e4a;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+
+  .header-box p {
+    font-size: 1rem;
+    color: #1b2e4a;
+  }
+
+  /* Instructions */
+  #instructions {
+    background: rgba(85, 152, 239, 0.23);
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Game text */
+  #question {
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  /* Buttons */
+  button {
+    background-color: #F7B923;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 10px 0;
+    font-weight: 700;
+    font-size: 15px;
+    transition: background .3s;
+  }
+
+  button:hover {
+    background-color: #e67e00;
+  }
+
+  /* Results and reflection */
+  #result {
+    margin-top: 15px;
+    font-weight: bold;
+  }
+
+  #reflection {
+    margin-top: 15px;
+    font-style: italic;
+    color: #1b2e4a;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Mind Route Logo">
+</header>
+
+<div class="game-container">
+
+  <div class="header-box">
+    <h1>Critical Crossing</h1>
+    <p>Making good decisions on the road is making good decisions in life.</p>
+  </div>
+
+  <div id="instructions">
+    <h2>Instructions</h2>
+    <p>
+      This game invites you to reflect on the decisions you make while driving.<br>
+      Read each situation and choose what you would do.<br><br>
+      Afterward, reflect on the philosophical question.<br>
+      Then press <b>"Next"</b>.
+    </p>
+    <button onclick="startGame()">Start</button>
+  </div>
+
+  <div id="game" style="display:none;">
+    <p id="question"></p>
+    <div id="options"></div>
+    <div id="result"></div>
+    <p id="reflection"></p>
+    <button id="nextBtn" style="display:none;">Next</button>
+  </div>
+
+</div>
+
+<script>
+const scenes = [
+ {text:"The traffic light is yellow and you are running late for an appointment. What do you do?",
+  options:[
+    {text:"I speed up and cross before it changes.", feedback:" Incorrect. That decision could cause an accident or a fine."},
+    {text:"I slow down and wait for the green light.", feedback:" Very good. Patience is a sign of responsibility."}
+  ],
+  reflexion:"Is it worth risking your life to arrive a few minutes earlier?"
+ },
+ {text:"A pedestrian is crossing where there is no crosswalk. What do you do?",
+  options:[
+    {text:"I honk so they hurry and keep going.", feedback:" Wrong. The pedestrian always has priority."},
+    {text:"I slow down and let them cross safely.", feedback:" Correct. Everyone deserves safety."}
+  ],
+  reflexion:"How willing are you to accept other people's mistakes?"
+ },
+ {text:"You are driving at night and the car in front has no lights. What do you do?",
+  options:[
+    {text:"I flash my lights to warn them.", feedback:" Well done. Helping can prevent an accident."},
+    {text:"I overtake quickly and continue.", feedback:" Not safe to overtake with low visibility."}
+  ],
+  reflexion:"What do you do to take care of strangers' lives?"
+ },
+ {text:"You find a cyclist occupying part of the lane. What do you do?",
+  options:[
+    {text:"I yell at them to move aside.", feedback:" No. That can be dangerous and aggressive."},
+    {text:"I pass calmly and only when it is safe.", feedback:" Excellent. Respect above all."}
+  ],
+  reflexion:"How do you react when others slow down your path?"
+ },
+ {text:"Your phone rings while you're driving. What do you do?",
+  options:[
+    {text:"I answer quickly.", feedback:" Bad decision. A few seconds can cause a crash."},
+    {text:"I don’t answer and stay focused.", feedback:" Correct. Life comes first."}
+  ],
+  reflexion:"Why do we sometimes choose the urgent over the important?"
+ },
+ {text:"A driver behind you pressures you by honking repeatedly. What do you do?",
+  options:[
+    {text:"I speed up to get away.", feedback:" No. That causes mistakes."},
+    {text:"I move aside when it’s safe.", feedback:" Very good. Staying calm saves lives."}
+  ],
+  reflexion:"How easy is it for you to stay calm under pressure?"
+ }
+];
+
+let current = 0;
+const instructions = document.getElementById('instructions');
+const game = document.getElementById('game');
+const q = document.getElementById('question');
+const opts = document.getElementById('options');
+const res = document.getElementById('result');
+const reflection = document.getElementById('reflection');
+const nextBtn = document.getElementById('nextBtn');
+
+function startGame(){
+  instructions.style.display="none";
+  game.style.display="block";
+  loadScene();
+}
+
+function loadScene(){
+  res.textContent="";
+  reflection.textContent="";
+  nextBtn.style.display="none";
+
+  const s = scenes[current];
+  q.textContent = s.text;
+  opts.innerHTML="";
+
+  s.options.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.textContent=o.text;
+    btn.onclick=()=>show(o.feedback, s.reflexion);
+    opts.appendChild(btn);
+  });
+}
+
+function show(f, r){
+  res.textContent=f;
+  reflection.textContent= r;
+  opts.innerHTML="";
+  nextBtn.style.display="inline-block";
+}
+
+nextBtn.onclick = ()=>{
+  current++;
+  if(current < scenes.length){
+    loadScene();
+  } else {
+    q.textContent="You have completed the journey.";
+    opts.innerHTML="";
+    res.textContent="Every decision you make while driving reflects your character and how much you value life.";
+    reflection.textContent="What would happen if we all acted with more awareness?";
+    nextBtn.style.display="none";
+  }
+}
+</script>
+
+</body>
+</html>
+
